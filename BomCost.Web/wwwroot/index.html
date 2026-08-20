@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOM 成本試算</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <h1>BOM 成本試算</h1>
+      <p id="statusLine">載入中…</p>
+    </div>
+  </div>
+  <button id="themeToggle" class="ghost" type="button" title="切換深淺主題">◐</button>
+</header>
+
+<main class="layout">
+
+  <section class="panel" id="controls">
+    <h2>試算條件</h2>
+
+    <label>
+      型號
+      <select id="partCode"></select>
+    </label>
+
+    <label>
+      生產數量
+      <input id="quantity" type="number" min="1" step="1" value="1">
+    </label>
+    <p class="hint">數量會等比例放大整張 BOM 的用量，也會影響報價的數量級距判定。</p>
+
+    <label class="check">
+      <input id="excludeGroups" type="checkbox" checked>
+      <span>替代料群組只取第一筆</span>
+    </label>
+    <p class="hint">關閉時同一位置的替代料會全部計入，總成本會偏高。</p>
+
+    <h2>計價方式</h2>
+    <div id="methods" class="methods"></div>
+    <p class="hint" id="methodNote"></p>
+  </section>
+
+  <section class="panel" id="results">
+    <div class="empty" id="emptyState"><p>載入中…</p></div>
+
+    <div id="resultBody" hidden>
+      <div class="totals" id="totals"></div>
+
+      <div id="warnings" hidden>
+        <h2>展開警告</h2>
+        <ul class="warnings" id="warningList"></ul>
+      </div>
+
+      <h2>成本結構</h2>
+      <p class="hint">
+        灰色列為被替代料群組略過或偵測到循環參照的項目，不計入成本。
+        <span class="mono">單價</span>為報價幣別，<span class="mono">本位幣單價</span>為換算後金額。
+      </p>
+      <div class="table-scroll">
+        <table class="bom" id="bomTable">
+          <thead>
+            <tr>
+              <th>階層</th><th>料號</th><th>品名</th><th class="num">用量</th>
+              <th class="num">損耗</th><th>幣別</th><th class="num">單價</th>
+              <th class="num">本位幣單價</th><th class="num">稅率</th>
+              <th class="num">材料</th><th class="num">人工</th><th class="num">製造</th>
+              <th class="num">委外</th><th>來源</th>
+            </tr>
+          </thead>
+          <tbody id="bomBody"></tbody>
+        </table>
+      </div>
+
+      <button id="exportBtn" class="secondary" type="button">下載 CSV</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>公開示範版本，料號、報價與匯率均為虛構資料。</span>
+  <a href="https://github.com/longwinerp/bom-cost-engine-demo">原始碼</a>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

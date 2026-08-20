@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BomCost.Core/BomCost.Core.csproj" />
+  <Project Path="BomCost.Tests/BomCost.Tests.csproj" />
+  <Project Path="BomCost.Web/BomCost.Web.csproj" />
+</Solution>

@@ -1,0 +1,38 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build --configuration Release
+
+      - name: Unit tests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Smoke test the cost endpoint
+        run: |
+          dotnet run --project BomCost.Web --configuration Release --no-build &
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:5220/health && break || sleep 1
+          done
+          curl -sf http://localhost:5220/api/meta | grep -q 'MainSupplier'
+          curl -sf 'http://localhost:5220/api/cost?partCode=EB-1000&method=LastBuy' \
+            | grep -q '"found":true'
+          # 不存在的型號必須回 404，不能是 500
+          test "$(curl -s -o /dev/null -w '%{http_code}' \
+            'http://localhost:5220/api/cost?partCode=NO-SUCH-PART')" = "404"
+        env:
+          ASPNETCORE_URLS: http://localhost:5220
